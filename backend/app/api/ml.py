@@ -11,7 +11,7 @@ import json
 
 from app.database import get_db
 from app.auth_utils import get_current_user, get_optional_user
-from app.models.user import User
+from app.models import User
 from app.services.ml_service import MLService
 from app.services.ai_service import AIService, AnalysisOptions
 from app.services.training_service import TrainingService

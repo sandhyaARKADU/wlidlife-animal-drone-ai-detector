@@ -9,10 +9,7 @@ from datetime import datetime
 
 from app.database import get_db
 from app.auth_utils import get_current_user, get_optional_user
-from app.models.user import User
-from app.models.detection import Detection, BoundingBox
-from app.models.mission import Mission
-from app.models.location import Location
+from app.models import User, Detection, BoundingBox, Mission, Location
 from app.services.ai_service import AIService, AnalysisOptions
 from app.services.environment_comparison_service import EnvironmentComparisonService
 from app.services.persistence_service import PersistenceService
@@ -194,12 +191,7 @@ async def compare_environment_images(
             raise HTTPException(status_code=400, detail=str(e))
 
         logger.info(
-            "environment_compare_request",
-            label1=label1,
-            label2=label2,
-            file1_size=len(image1_data),
-            file2_size=len(image2_data),
-            mission_id=mission_id,
+            f"environment_compare_request: label1={label1}, label2={label2}, file1_size={len(image1_data)}, file2_size={len(image2_data)}, mission_id={mission_id}"
         )
 
         # Create comparison service
@@ -231,9 +223,9 @@ async def compare_environment_images(
         )
 
         logger.info(
-            "environment_compare_success",
-            changes_count=len(comparison_result.changes),
-            overall_change_score=comparison_result.overall_change_score,
+            "environment_compare_success: changes_count=%d, overall_change_score=%.2f",
+            len(comparison_result.changes),
+            comparison_result.overall_change_score
         )
 
         return {
@@ -247,7 +239,7 @@ async def compare_environment_images(
         raise
     except Exception as e:
         db.rollback()
-        logger.exception("environment_compare_error", error=str(e))
+        logger.exception(f"environment_compare_error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
 

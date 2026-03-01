@@ -12,7 +12,7 @@ from datetime import datetime
 
 from app.database import get_db
 from app.auth_utils import get_current_user, get_optional_user
-from app.models.user import User
+from app.models import User
 from app.services.storage import StorageFactory, StorageFile
 
 router = APIRouter(tags=["Storage"])
@@ -87,7 +87,7 @@ async def list_storage_configs(
     """List all storage configurations for the current user"""
     try:
         # Import here to avoid circular imports
-        from app.models.storage_config import StorageConfig
+        from app.models import StorageConfig
         
         # If no user is logged in, return empty configs
         if not current_user:
@@ -117,7 +117,7 @@ async def create_storage_config(
 ):
     """Create a new storage configuration"""
     try:
-        from app.models.storage_config import StorageConfig
+        from app.models import StorageConfig
         
         # Validate provider
         valid_providers = ['s3', 'gdrive', 'azure', 'local']
@@ -177,7 +177,7 @@ async def get_storage_config(
 ):
     """Get a specific storage configuration"""
     try:
-        from app.models.storage_config import StorageConfig
+        from app.models import StorageConfig
         
         config = db.query(StorageConfig).filter(
             StorageConfig.id == config_id,
@@ -205,7 +205,7 @@ async def delete_storage_config(
 ):
     """Delete a storage configuration"""
     try:
-        from app.models.storage_config import StorageConfig
+        from app.models import StorageConfig
         
         config = db.query(StorageConfig).filter(
             StorageConfig.id == config_id,
@@ -239,7 +239,7 @@ async def list_storage_files(
 ):
     """List files from a storage configuration"""
     try:
-        from app.models.storage_config import StorageConfig
+        from app.models import StorageConfig
         
         config = db.query(StorageConfig).filter(
             StorageConfig.id == config_id,
@@ -287,8 +287,8 @@ async def import_from_storage(
 ):
     """Import files from storage and trigger analysis"""
     try:
-        from app.models.storage_config import StorageConfig
-        from app.models.mission import Mission
+        from app.models import StorageConfig
+        from app.models import Mission
         
         config = db.query(StorageConfig).filter(
             StorageConfig.id == config_id,
@@ -375,7 +375,7 @@ async def get_file_metadata(
 ):
     """Get metadata for a specific file"""
     try:
-        from app.models.storage_config import StorageConfig
+        from app.models import StorageConfig
         
         config = db.query(StorageConfig).filter(
             StorageConfig.id == config_id,
@@ -417,7 +417,7 @@ async def get_file_url(
 ):
     """Get a signed/public URL for a file"""
     try:
-        from app.models.storage_config import StorageConfig
+        from app.models import StorageConfig
         
         config = db.query(StorageConfig).filter(
             StorageConfig.id == config_id,

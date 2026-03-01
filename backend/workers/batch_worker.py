@@ -76,7 +76,7 @@ def process_batch_files(
         analysis_options: Optional analysis configuration
     """
     import base64
-    from app.models.batch_job import BatchJob
+    from app.models import BatchJob
     from app.models.detection import Detection
     
     db = get_db_session()
@@ -228,7 +228,7 @@ def process_batch_files(
             db.commit()
         
         # Update mission
-        from app.models.mission import Mission
+        from app.models import Mission
         mission = db.query(Mission).filter(Mission.id == mission_id).first()
         if mission:
             mission.status = 'completed'
@@ -297,7 +297,7 @@ def process_storage_import(
         analysis_options: Optional analysis configuration
     """
     import base64
-    from app.models.batch_job import BatchJob
+    from app.models import BatchJob
     from app.models.storage_config import StorageConfig
     from app.services.storage import StorageFactory
     
@@ -484,7 +484,7 @@ def cleanup_old_jobs(days: int = 30):
     Clean up old completed/failed batch jobs.
     Runs periodically via Celery Beat.
     """
-    from app.models.batch_job import BatchJob
+    from app.models import BatchJob
     
     db = get_db_session()
     
@@ -524,7 +524,7 @@ def cancel_job(self, job_id: str):
     """
     Cancel a running batch job.
     """
-    from app.models.batch_job import BatchJob
+    from app.models import BatchJob
     
     db = get_db_session()
     

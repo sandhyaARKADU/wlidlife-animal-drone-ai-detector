@@ -47,10 +47,7 @@ class PersistenceService:
             Dictionary with saved analysis data
         """
         try:
-            from app.models.environment_analysis import EnvironmentAnalysis
-            from app.models.detection import Detection, BoundingBox
-            from app.models.location import Location
-            from app.models.mission import Mission
+            from app.models import EnvironmentAnalysis, Detection, BoundingBox, Location, Mission
             
             # Get or create mission
             mission = self.db.query(Mission).filter(Mission.id == mission_id).first()
@@ -189,7 +186,7 @@ class PersistenceService:
             Dictionary with saved comparison data
         """
         try:
-            from app.models.environment_analysis import EnvironmentAnalysis, EnvironmentComparison
+            from app.models import EnvironmentAnalysis, EnvironmentComparison
             
             # Generate mission ID if not provided
             if not mission_id:

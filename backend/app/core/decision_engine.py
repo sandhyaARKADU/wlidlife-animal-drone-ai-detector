@@ -384,17 +384,17 @@ class DecisionEngine:
         )
         
         logger.info(
-            "decision_engine_result",
-            method=method.value,
-            scene_type=image_info.scene_type.value,
-            estimated_objects=image_info.estimated_objects,
-            complexity=round(image_info.complexity, 3),
-            brightness=round(image_info.brightness, 1),
-            green_pct=round(image_info.green_percent, 1),
-            blue_pct=round(image_info.blue_percent, 1),
-            white_pct=round(image_info.white_percent, 1),
-            yellow_pct=round(image_info.yellow_percent, 1),
-            analysis_mode=analysis_mode,
+            "decision_engine_result - method=%s, scene_type=%s, estimated_objects=%d, complexity=%.3f, brightness=%.1f, green_pct=%.1f, blue_pct=%.1f, white_pct=%.1f, yellow_pct=%.1f, analysis_mode=%s",
+            method.value,
+            image_info.scene_type.value,
+            image_info.estimated_objects,
+            round(image_info.complexity, 3),
+            round(image_info.brightness, 1),
+            round(image_info.green_percent, 1),
+            round(image_info.blue_percent, 1),
+            round(image_info.white_percent, 1),
+            round(image_info.yellow_percent, 1),
+            analysis_mode,
         )
         
         return method, image_info

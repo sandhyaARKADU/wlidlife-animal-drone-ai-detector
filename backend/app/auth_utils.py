@@ -235,7 +235,7 @@ async def get_optional_user(
         # Check if we're in development mode
         if settings.ENVIRONMENT == 'development' and settings.DEBUG:
             # Development only: return a test user for convenience
-            from app.models.user import User
+            from app.models import User
             try:
                 test_user = db.query(User).filter(User.email == 'test@test.com').first()
                 if not test_user:

@@ -86,7 +86,7 @@ manager = ConnectionManager()
 
 def get_job_status_data(db: Session, job_id: str) -> dict:
     """Get current job status from database"""
-    from app.models.batch_job import BatchJob
+    from app.models import BatchJob
     
     job = db.query(BatchJob).filter(BatchJob.id == job_id).first()
     
@@ -268,7 +268,7 @@ async def all_jobs_websocket(websocket: WebSocket):
                     pass
                 
                 # Get all active jobs
-                from app.models.batch_job import BatchJob
+                from app.models import BatchJob
                 
                 db.expire_all()
                 active_jobs = db.query(BatchJob).filter(

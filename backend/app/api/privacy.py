@@ -12,7 +12,7 @@ import uuid
 
 from app.database import get_db
 from app.auth_utils import get_current_user, get_optional_user
-from app.models.user import User
+from app.models import User
 
 
 router = APIRouter(tags=["privacy"])
@@ -261,7 +261,7 @@ async def export_user_data(
     Returns:
         Complete export of user's personal data
     """
-    from app.models.mission import Mission
+    from app.models import Mission
     from app.models.detection import Detection
     from app.models.storage_config import StorageConfig
     
@@ -348,7 +348,7 @@ async def delete_user_data(
             detail="You must confirm deletion by setting confirm_deletion=true"
         )
     
-    from app.models.mission import Mission
+    from app.models import Mission
     from app.models.detection import Detection
     from app.models.storage_config import StorageConfig
     
@@ -420,7 +420,7 @@ async def delete_user_detections(
     Returns:
         Deletion count
     """
-    from app.models.mission import Mission
+    from app.models import Mission
     from app.models.detection import Detection
     
     # Get user's missions

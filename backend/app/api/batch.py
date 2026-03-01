@@ -12,7 +12,7 @@ import json
 
 from app.database import get_db
 from app.auth_utils import get_current_user, get_optional_user
-from app.models.user import User
+from app.models import User
 from app.services.batch.processor import BatchProcessor, get_batch_processor, BatchJobStatus
 from app.services.batch.poller import StoragePoller, get_storage_poller
 from app.services.batch.scheduler import BatchScheduler, get_batch_scheduler
@@ -445,7 +445,7 @@ async def get_job_files(
     Returns:
         List of files with their individual status
     """
-    from app.models.batch_job import BatchJob, BatchJobFile
+    from app.models import BatchJob, BatchJobFile
     
     job = db.query(BatchJob).filter(BatchJob.id == job_id).first()
     if not job:

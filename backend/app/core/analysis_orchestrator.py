@@ -293,12 +293,12 @@ class AnalysisOrchestrator:
             )
             
             logger.info(
-                "analysis_method_decided",
-                method=method.value,
-                scene_type=image_info.scene_type.value if image_info else 'unknown',
-                complexity=round(image_info.complexity, 3) if image_info else 0,
-                estimated_objects=image_info.estimated_objects if image_info else 0,
-                analysis_mode=options.analysis_mode,
+                "analysis_method_decided - method=%s, scene_type=%s, complexity=%.3f, estimated_objects=%d, analysis_mode=%s",
+                method.value,
+                image_info.scene_type.value if image_info else 'unknown',
+                round(image_info.complexity, 3) if image_info else 0,
+                image_info.estimated_objects if image_info else 0,
+                options.analysis_mode,
             )
         
         # Step 2: Execute analysis based on decided method
@@ -492,7 +492,7 @@ class AnalysisOrchestrator:
                 )
                 logger.info("llm_analysis_success", provider="gemini")
             except Exception as e:
-                logger.warning("gemini_primary_failed", error=str(e))
+                logger.warning(f"gemini_primary_failed: {str(e)}")
                 llm_result = None
         
         # Fallback to multi-provider LLM if primary failed
@@ -1012,7 +1012,7 @@ class AnalysisOrchestrator:
                         suppressed.add(j)
 
         if suppressed:
-            logger.debug("post_correction_dedup", removed=len(suppressed), kept=len(keep))
+            logger.debug(f"post_correction_dedup: removed={len(suppressed)}, kept={len(keep)}")
         return keep
 
     @staticmethod

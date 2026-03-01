@@ -852,7 +852,7 @@ class ObjectDetector:
                     )
         
         if len(suppressed) > 0:
-            logger.debug("duplicates_merged", removed=len(suppressed), kept=len(keep))
+            logger.debug(f"duplicates_merged: removed={len(suppressed)}, kept={len(keep)}")
         
         return keep
     

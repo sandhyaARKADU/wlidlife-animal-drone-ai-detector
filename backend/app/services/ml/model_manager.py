@@ -140,13 +140,13 @@ class ModelManager:
         
         # If model file doesn't exist, YOLO will download it
         if not os.path.exists(model_path):
-            logger.info("model_downloading", model=model_name, file=model_config['file'])
+            logger.info("model_downloading - model=%s, file=%s", model_name, model_config['file'])
             # Use just the model name - ultralytics will handle download
             model = YOLO(model_config['file'])
         else:
             model = YOLO(model_path)
         
-        logger.info("model_loaded", model=model_config['name'], path=model_path)
+        logger.info("model_loaded - model=%s, path=%s", model_config['name'], model_path)
         return model
     
     def get_models_info(self) -> Dict:

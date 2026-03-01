@@ -42,7 +42,7 @@ def generate_batch_report(
     Returns:
         Dict with report_id and download URL/path
     """
-    from app.models.batch_job import BatchJob
+    from app.models import BatchJob
     from app.models.detection import Detection
     
     db = get_db_session()

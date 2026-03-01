@@ -23,7 +23,7 @@ import {
 type ViewType = 'detection' | 'compare' | 'reports' | 'bulk';
 
 const HomePage: React.FC = () => {
-  const [currentView, setCurrentView] = useState<ViewType>('detection');
+  const [currentView, setCurrentView] = useState<ViewType>('compare');
   const [showMenu, setShowMenu] = useState(false);
   
   // Bulk Upload state

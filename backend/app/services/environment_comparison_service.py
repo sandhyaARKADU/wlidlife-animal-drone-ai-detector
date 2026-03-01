@@ -242,7 +242,7 @@ class EnvironmentComparisonService:
             )
             return comparison_result
         except Exception as e:
-            logger.warning("direct_comparison_failed_fallback_orchestrator", error=str(e))
+            logger.warning(f"direct_comparison_failed_fallback_orchestrator: {str(e)}")
             orchestrator = _get_orchestrator()
             from app.core.analysis_orchestrator import AnalysisOptions
             opts = options or AnalysisOptions()

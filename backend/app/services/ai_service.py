@@ -118,6 +118,10 @@ class AnalysisOptions:
     detect_all_objects: bool = True  # Universal detection mode
     include_text: bool = True  # OCR for text in images
     detailed_analysis: bool = True  # More detailed descriptions
+    analysis_mode: str = 'general'  # 'general', 'survey', 'cctv', 'environmental'
+    enable_anomaly_detection: bool = False
+    prefer_speed: bool = False
+    prefer_detail: bool = False
 
 
 class AIService:

@@ -10,11 +10,7 @@ import uuid
 
 from app.database import get_db
 from app.auth_utils import get_current_user, get_optional_user
-from app.models.user import User
-from app.models.detection import Detection, BoundingBox
-from app.models.mission import Mission
-from app.models.location import Location
-from app.models.environment_analysis import EnvironmentAnalysis
+from app.models import User, Detection, BoundingBox, Mission, Location, EnvironmentAnalysis
 from app.core.analysis_orchestrator import (
     AnalysisOrchestrator, 
     AnalysisOptions, 
@@ -563,7 +559,10 @@ async def analyze_image(
         }
         
     except Exception as e:
+        import traceback
         db.rollback()
+        print(f"ERROR in analyze_image: {str(e)}")
+        print(f"STACK TRACE: {traceback.format_exc()}")
         raise HTTPException(status_code=500, detail=str(e))
 
 

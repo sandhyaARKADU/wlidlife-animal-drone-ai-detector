@@ -16,9 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.auth_utils import get_optional_user
-from app.models.user import User
-from app.models.mission import Mission
-from app.models.detection import Detection, BoundingBox
+from app.models import User, Mission, Detection, BoundingBox
 from app.core.analysis_orchestrator import AnalysisOrchestrator, AnalysisOptions, get_orchestrator
 from app.utils.security import InputValidator, FileValidationError
 

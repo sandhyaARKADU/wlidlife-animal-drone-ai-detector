@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Upload Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+        }
+        .test-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .test-button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .loading {
+            color: #007bff;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bulk Upload Functionality Test</h1>
+        
+        <div class="test-section">
+            <h2>1. API Health Check</h2>
+            <p>Check if the backend API is reachable.</p>
+            <button class="test-button" onclick="testApiHealth()">Test API Health</button>
+            <div id="api-health-result" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. Batch Service Test</h2>
+            <p>Test the batch service endpoints.</p>
+            <button class="test-button" onclick="testListJobs()">Test List Jobs</button>
+            <div id="list-jobs-result" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. File Upload Test</h2>
+            <p>Test file selection and validation.</p>
+            <input type="file" id="file-input" multiple accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.mov,.avi,.webm,.mkv">
+            <button class="test-button" onclick="validateSelectedFiles()">Validate Selected Files</button>
+            <div id="file-validation-result" class="result"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:5001/api/v1';
+        
+        // API Health Check
+        async function testApiHealth() {
+            const resultDiv = document.getElementById('api-health-result');
+            resultDiv.innerHTML = '<div class="loading">Loading...</div>';
+            
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ API is healthy</h3>
+                            <p><strong>Service:</strong> ${data.service}</p>
+                            <p><strong>Version:</strong> ${data.version}</p>
+                            <p><strong>Environment:</strong> ${data.environment}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ API is unhealthy</h3>
+                            <p>Status: ${response.status} - ${response.statusText}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Error connecting to API</h3>
+                        <p>Error: ${error.message}</p>
+                        <p>Please check if the backend server is running on ${API_URL}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Test List Jobs
+        async function testListJobs() {
+            const resultDiv = document.getElementById('list-jobs-result');
+            resultDiv.innerHTML = '<div class="loading">Loading...</div>';
+            
+            try {
+                const response = await fetch(`${API_URL}/batch/jobs`);
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ List Jobs API is working</h3>
+                            <p><strong>Total jobs:</strong> ${data.jobs.length}</p>
+                            <p><strong>Jobs:</strong></p>
+                            <ul>
+                                ${data.jobs.map(job => `<li>ID: ${job.job_id}, Status: ${job.status}, Files: ${job.total_files}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ List Jobs API failed</h3>
+                            <p>Status: ${response.status} - ${response.statusText}</p>
+                            <p>Response: ${JSON.stringify(data)}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Error calling List Jobs API</h3>
+                        <p>Error: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Validate Selected Files
+        function validateSelectedFiles() {
+            const fileInput = document.getElementById('file-input');
+            const resultDiv = document.getElementById('file-validation-result');
+            
+            if (!fileInput.files.length) {
+                resultDiv.innerHTML = `
+                    <div class="info">
+                        <h3>ℹ️ No files selected</h3>
+                        <p>Please select at least one file to validate.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const validTypes = [
+                'image/jpeg', 'image/png', 'image/gif', 'image/webp',
+                'video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/webm', 'video/x-matroska'
+            ];
+            
+            const validExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.mp4', '.mov', '.avi', '.webm', '.mkv'];
+            
+            let validFiles = 0;
+            let invalidFiles = 0;
+            const fileDetails = [];
+            
+            for (let i = 0; i < fileInput.files.length; i++) {
+                const file = fileInput.files[i];
+                const fileName = file.name;
+                const fileSize = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+                const fileType = file.type;
+                
+                const ext = '.' + fileName.split('.').pop().toLowerCase();
+                const isValid = validTypes.includes(fileType) || validExtensions.includes(ext);
+                
+                if (isValid) {
+                    validFiles++;
+                    fileDetails.push(`<li><strong>${fileName}</strong> (${fileSize}) - ✅ Valid</li>`);
+                } else {
+                    invalidFiles++;
+                    fileDetails.push(`<li><strong>${fileName}</strong> (${fileSize}) - ❌ Invalid type</li>`);
+                }
+            }
+            
+            resultDiv.innerHTML = `
+                <div class="${invalidFiles > 0 ? 'error' : 'success'}">
+                    <h3>File Validation Results</h3>
+                    <p><strong>Total files selected:</strong> ${fileInput.files.length}</p>
+                    <p><strong>Valid files:</strong> ${validFiles}</p>
+                    <p><strong>Invalid files:</strong> ${invalidFiles}</p>
+                    <p><strong>File details:</strong></p>
+                    <ul>
+                        ${fileDetails.join('')}
+                    </ul>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

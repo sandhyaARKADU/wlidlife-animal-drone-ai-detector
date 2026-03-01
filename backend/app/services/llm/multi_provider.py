@@ -475,7 +475,7 @@ class MultiProviderLLMService:
             if not self.enable_fallback:
                 break
             
-            logger.warning("llm_provider_failed", provider=provider_name, error=result.error)
+            logger.warning(f"llm_provider_failed: provider={provider_name}, error={result.error}")
         
         # All providers failed
         return LLMResponse(

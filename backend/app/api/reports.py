@@ -14,11 +14,7 @@ import io
 
 from app.database import get_db
 from app.auth_utils import get_optional_user
-from app.models.user import User
-from app.models.detection import Detection, BoundingBox
-from app.models.mission import Mission
-from app.models.environment_analysis import EnvironmentAnalysis, EnvironmentComparison
-from app.models.mangrove_detection import MangroveDetection
+from app.models import User, Detection, BoundingBox, Mission, EnvironmentAnalysis, EnvironmentComparison, MangroveDetection
 
 router = APIRouter(prefix="/api/v1/reports", tags=["Reports"])
 
@@ -678,7 +674,7 @@ async def get_batch_job_report(
         Batch job details with detection statistics
     """
     try:
-        from app.models.batch_job import BatchJob
+        from app.models import BatchJob
         from app.models.detection import Detection
         
         job = db.query(BatchJob).filter(BatchJob.id == job_id).first()
@@ -804,7 +800,7 @@ async def generate_batch_report_async(
         Task ID for tracking report generation
     """
     try:
-        from app.models.batch_job import BatchJob
+        from app.models import BatchJob
         
         # Verify job exists
         job = db.query(BatchJob).filter(BatchJob.id == job_id).first()
@@ -870,7 +866,7 @@ async def list_batch_jobs_with_reports(
         Paginated list of batch jobs
     """
     try:
-        from app.models.batch_job import BatchJob
+        from app.models import BatchJob
         
         query = db.query(BatchJob)
         

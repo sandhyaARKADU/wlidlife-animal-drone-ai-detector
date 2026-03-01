@@ -11,14 +11,7 @@ import re
 
 from app.database import get_db
 from app.auth_utils import get_current_user, require_role
-from app.models.user import User
-from app.models.organization import (
-    Organization, 
-    OrganizationMember, 
-    APIKey, 
-    UsageRecord,
-    TIER_LIMITS,
-)
+from app.models import User, Organization, OrganizationMember, APIKey, UsageRecord, TIER_LIMITS
 
 
 router = APIRouter(tags=["organizations"])

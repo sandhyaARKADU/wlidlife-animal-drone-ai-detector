@@ -65,9 +65,9 @@ class AnalysisCache:
                 # Test connection
                 self._redis.ping()
                 self._available = True
-                logger.info("analysis_cache_connected", ttl=self.ttl)
+                logger.info("analysis_cache_connected - ttl=%s", self.ttl)
             except Exception as e:
-                logger.debug("analysis_cache_not_available", error=str(e))
+                logger.debug("analysis_cache_not_available - error=%s", str(e))
                 self._available = False
                 self._redis = None
         return self._redis
@@ -130,7 +130,7 @@ class AnalysisCache:
                 )
                 return result
         except Exception as e:
-            logger.debug("cache_get_error", key=cache_key[:20], error=str(e))
+            logger.debug("cache_get_error - key=%s, error=%s", cache_key[:20], str(e))
         
         return None
     
@@ -152,10 +152,10 @@ class AnalysisCache:
             result_dict = result.to_dict()
             data = json.dumps(result_dict, default=str)
             self.redis.setex(cache_key, self.ttl, data)
-            logger.debug("cache_set", key=cache_key[:20])
+            logger.debug("cache_set - key=%s", cache_key[:20])
             return True
         except Exception as e:
-            logger.debug("cache_set_error", key=cache_key[:20], error=str(e))
+            logger.debug("cache_set_error - key=%s, error=%s", cache_key[:20], str(e))
             return False
     
     def invalidate(self, cache_key: str) -> bool:

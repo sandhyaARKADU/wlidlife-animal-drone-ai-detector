@@ -264,7 +264,7 @@ class BatchProcessor:
         **kwargs
     ):
         """Update batch job record in database."""
-        from app.models.batch_job import BatchJob
+        from app.models import BatchJob
         
         job = db.query(BatchJob).filter(BatchJob.id == job_id).first()
         if job:
@@ -296,8 +296,8 @@ class BatchProcessor:
         Returns:
             job_id for tracking
         """
-        from app.models.batch_job import BatchJob
-        from app.models.mission import Mission
+        from app.models import BatchJob
+        from app.models import Mission
         
         job_id = str(uuid.uuid4())
         started_at = datetime.utcnow()
@@ -339,6 +339,7 @@ class BatchProcessor:
             mission_id=mission_id,
             status=BatchJobStatus.QUEUED.value,
             source_type=source_type,
+            name=f"Batch Job {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')}",
             total_files=len(supported_files),
             image_count=image_count,
             video_count=video_count,
@@ -438,9 +439,9 @@ class BatchProcessor:
         Returns:
             job_id for tracking
         """
-        from app.models.batch_job import BatchJob
+        from app.models import BatchJob
         from app.models.storage_config import StorageConfig
-        from app.models.mission import Mission
+        from app.models import Mission
         
         job_id = str(uuid.uuid4())
         started_at = datetime.utcnow()
@@ -547,7 +548,7 @@ class BatchProcessor:
         analysis_options: Optional[Dict[str, Any]] = None
     ):
         """Background task to process uploaded files."""
-        from app.models.batch_job import BatchJob
+        from app.models import BatchJob
         from app.models.detection import Detection
         
         # Create a new database session for background processing
@@ -688,7 +689,7 @@ class BatchProcessor:
             )
             
             # Update mission
-            from app.models.mission import Mission
+            from app.models import Mission
             mission = db.query(Mission).filter(Mission.id == mission_id).first()
             if mission:
                 mission.status = 'completed'
@@ -908,7 +909,7 @@ class BatchProcessor:
         Returns:
             BatchJobResult with current progress or None if not found
         """
-        from app.models.batch_job import BatchJob
+        from app.models import BatchJob
         
         job = db.query(BatchJob).filter(BatchJob.id == job_id).first()
         if not job:
@@ -918,15 +919,17 @@ class BatchProcessor:
             job_id=job.id,
             status=BatchJobStatus(job.status),
             total_files=job.total_files or 0,
-            processed_files=job.processed_files or 0,
+            processed_files=job.processed_items or 0,
             failed_files=job.failed_files or 0,
-            progress_percent=job.progress_percent or 0.0,
-            current_file=job.current_file,
+            progress_percent=(
+            (job.processed_items / job.total_items * 100) 
+            if job.total_items > 0 else 0.0
+        ),
+    
             image_count=job.image_count or 0,
             video_count=job.video_count or 0,
-            video_frames_total=job.video_frames_total or 0,
-            video_frames_processed=job.video_frames_processed or 0,
-            detection_count=job.detection_count or 0,
+
+    
             detections=[],  # Loaded separately via get_job_results
             errors=[{'error': job.error_message}] if job.error_message else [],
             started_at=job.started_at,
@@ -947,7 +950,7 @@ class BatchProcessor:
         Returns:
             Dict with job results or None
         """
-        from app.models.batch_job import BatchJob
+        from app.models import BatchJob
         from app.models.detection import Detection
         
         job = db.query(BatchJob).filter(BatchJob.id == job_id).first()
@@ -997,7 +1000,7 @@ class BatchProcessor:
         Returns:
             List of job summaries
         """
-        from app.models.batch_job import BatchJob
+        from app.models import BatchJob
         
         query = db.query(BatchJob)
         
@@ -1014,10 +1017,10 @@ class BatchProcessor:
                 'status': job.status,
                 'source_type': job.source_type,
                 'total_files': job.total_files or 0,
-                'processed_files': job.processed_files or 0,
+                'processed_files': job.processed_items or 0,  # Fixed attribute
                 'failed_files': job.failed_files or 0,
-                'progress_percent': job.progress_percent or 0,
-                'detection_count': job.detection_count or 0,
+                'progress_percent': round((job.processed_items / job.total_items) * 100, 2) if job.total_items > 0 else 0.0,  # Calculated dynamically
+                'detection_count': 0,  # Fixed attribute (doesn't exist in model)
                 'started_at': job.started_at.isoformat() if job.started_at else None,
                 'completed_at': job.completed_at.isoformat() if job.completed_at else None,
                 'created_at': job.created_at.isoformat() if job.created_at else None,
@@ -1036,7 +1039,7 @@ class BatchProcessor:
         Returns:
             True if cancelled, False if not found or already completed
         """
-        from app.models.batch_job import BatchJob
+        from app.models import BatchJob
         
         job = db.query(BatchJob).filter(BatchJob.id == job_id).first()
         if not job or job.status in [BatchJobStatus.COMPLETED.value, BatchJobStatus.FAILED.value]:
